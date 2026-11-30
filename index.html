@@ -390,7 +390,7 @@
         <span class="w-8 h-8 rounded-xl bg-brand-600 text-white flex items-center justify-center text-sm shadow-xs">⚖️</span>
         <h1 class="text-lg sm:text-2xl font-black tracking-tight text-slate-900">Compare Two Lands</h1>
       </div>
-      <p class="text-xs text-slate-500 mt-1">Side-by-side comparison across all 10 priority terms to find the best choice (બે જમીનની સંપૂર્ણ સરખામણી)</p>
+      <p class="text-xs text-slate-500 mt-1">Side-by-side comparison across all priority terms &amp; land records to find the best choice (બે જમીનની સંપૂર્ણ સરખામણી)</p>
     </div>
     <button type="button" onclick="switchPublicView('catalog')" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 shrink-0 tap-scale">
       <span>← Back to Properties</span>
@@ -532,6 +532,14 @@
           <span>Property Specifications &amp; Location Parameters:</span>
         </h4>
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 text-xs">
+          <div class="p-3.5 bg-purple-50/70 border border-purple-200 rounded-2xl">
+            <span class="text-purple-700 text-[10px] uppercase font-semibold">Land Type (જમીનનો પ્રકાર)</span>
+            <p id="modalLandType" class="font-bold text-slate-900 mt-1">-</p>
+          </div>
+          <div class="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-2xl">
+            <span class="text-emerald-700 text-[10px] uppercase font-semibold">Gov. Record Upp. (સરકારી શરત)</span>
+            <p id="modalGovRecord" class="font-bold text-slate-900 mt-1">-</p>
+          </div>
           <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl">
             <span class="text-slate-400 text-[10px] uppercase font-semibold">Names in 7/12 (૭/૧૨ માં નામ)</span>
             <p id="modal712" class="font-bold text-slate-900 mt-1">-</p>
@@ -636,6 +644,8 @@
       price_per_guntha: 531915,
       total_price: 37500000,
       price: 37500000,
+      land_type: 'N/A Land (બિનખેતી)',
+      gov_record_type: 'Old Sharat (જૂની શરત)',
       names_in_7_12: '1 Name',
       old_documents_available: 'Yes',
       road_type: 'Highway (હાઈવે ટચ)',
@@ -921,7 +931,7 @@
       // Search term filter
       if (currentSearchTerm) {
         list = list.filter(({ prop }) => {
-          const text = `${prop.title || ''} ${prop.location || ''} ${prop.property_type || ''} ${prop.description || ''} ${prop.land_area_guntha || ''} ${prop.land_area_vigha || ''}`.toLowerCase();
+          const text = `${prop.title || ''} ${prop.location || ''} ${prop.property_type || ''} ${prop.land_type || ''} ${prop.gov_record_type || ''} ${prop.description || ''} ${prop.land_area_guntha || ''} ${prop.land_area_vigha || ''}`.toLowerCase();
           return text.includes(currentSearchTerm);
         });
       }
@@ -1083,6 +1093,8 @@
 
               <!-- Facilities & Locality Badges -->
               <div class="flex items-center gap-1.5 flex-wrap text-[11px]">
+                ${prop.land_type ? `<span class="px-2 py-1 bg-purple-50 text-purple-800 border border-purple-200/70 rounded-xl font-semibold">🏷️ ${escapeHtml(prop.land_type.split(' (')[0])}</span>` : ''}
+                ${prop.gov_record_type ? `<span class="px-2 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200/70 rounded-xl font-semibold">🏛️ ${escapeHtml(prop.gov_record_type.split(' (')[0])}</span>` : ''}
                 ${prop.fencing ? `<span class="px-2 py-1 bg-slate-100 text-slate-700 rounded-xl font-medium">🛡️ Fence: ${escapeHtml(prop.fencing.split(' ')[0])}</span>` : ''}
                 ${prop.light_electricity ? `<span class="px-2 py-1 bg-amber-50 text-amber-800 border border-amber-200/60 rounded-xl font-medium">⚡ Light: ${escapeHtml(prop.light_electricity.split(' ')[0])}</span>` : ''}
                 <span class="px-2 py-1 bg-sky-50 text-sky-800 border border-sky-200/60 rounded-xl font-medium">💧 ${priority.breakdown.water ? priority.breakdown.water.count : 0} Water</span>
@@ -1229,7 +1241,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <span class="text-[11px] font-black uppercase tracking-wider text-emerald-800 bg-emerald-200/80 px-2.5 py-1 rounded-full">
-                Final Verdict Across All 10 Priority Rules
+                Final Verdict Across All Priority Rules &amp; Records
               </span>
               <h2 class="text-lg sm:text-2xl font-black text-slate-900 mt-2">${escapeHtml(verdictTitle)}</h2>
               <p class="text-xs sm:text-sm text-slate-700 mt-1 font-medium">${escapeHtml(verdictSub)}</p>
@@ -1330,7 +1342,7 @@
               <span class="text-xs font-black uppercase tracking-wider text-amber-900">
                 ${pri.isTopChoice ? '🏆 #1 Perfect Choice For You' : `⭐ Rank #${pri.rank || 1} Priority Match`}
               </span>
-              <p class="text-[11px] text-amber-800">Evaluated across all 10 priority rules</p>
+              <p class="text-[11px] text-amber-800">Evaluated across all priority rules &amp; land records</p>
             </div>
             <span class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-black bg-emerald-600 text-white">
               Score: ${pri.totalScore} / 100
@@ -1365,6 +1377,8 @@
       document.getElementById('modalAreaSqFeet').innerText = prop.land_area_sq_yard ? (Math.round(prop.land_area_sq_yard * 9)).toLocaleString('en-IN') : '-';
 
       // Specifications
+      document.getElementById('modalLandType').innerText = prop.land_type || 'Not Specified';
+      document.getElementById('modalGovRecord').innerText = prop.gov_record_type || 'Not Specified';
       document.getElementById('modal712').innerText = prop.names_in_7_12 || 'Not Specified';
       document.getElementById('modalOldDocs').innerText = prop.old_documents_available || 'Not Specified';
       document.getElementById('modalRoadType').innerText = prop.road_type || 'Not Specified';
