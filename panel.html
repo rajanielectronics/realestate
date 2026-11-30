@@ -8,6 +8,8 @@
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <!-- Supabase JS Client v2 -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Shared Priority Scoring Engine -->
+  <script src="priority-engine.js"></script>
   <!-- Google Fonts: Inter + Noto Sans Gujarati -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1683,7 +1685,13 @@
         if (grid) grid.innerHTML = "";
         if (tbody) tbody.innerHTML = "";
 
+        const rankedMap = new Map();
+        if (window.EstatePriority) {
+          window.EstatePriority.rankProperties(properties).forEach(r => rankedMap.set(String(r.prop.id), r.priority));
+        }
+
         properties.forEach(prop => {
+          const pri = rankedMap.get(String(prop.id));
           const primaryImage = (prop.images && prop.images.length > 0) 
             ? prop.images[0] 
             : 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=400&q=80';
@@ -1707,11 +1715,12 @@
                 <div class="relative h-56 sm:h-60 w-full overflow-hidden bg-slate-950">
                   <img src="${primaryImage}" alt="${escapeHtml(prop.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out" onerror="this.src='https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=400&q=80'"/>
                   
-                  <!-- Top Left: Type & Video Badges -->
+                  <!-- Top Left: Type, Priority Rank & Video Badges -->
                   <div class="absolute top-3 left-3 flex items-center gap-1.5 flex-wrap">
                     <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-brand-600/95 text-white shadow-md backdrop-blur-xs">
                       ${escapeHtml(prop.property_type || 'Land')}
                     </span>
+                    ${pri ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-black ${pri.isTopChoice ? 'bg-amber-400 text-slate-950' : 'bg-emerald-600/95 text-white'} shadow-md">${pri.isTopChoice ? '🏆 #1' : `#${pri.rank}`} • ${pri.totalScore}/100</span>` : ''}
                     ${videoCount > 0 ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-purple-700/95 text-white shadow-md backdrop-blur-xs">🎥 ${videoCount} Video</span>` : ''}
                   </div>
 
