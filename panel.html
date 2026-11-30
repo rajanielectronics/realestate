@@ -685,6 +685,7 @@
                 <select id="propGovRecord" class="w-full px-3.5 py-2.5 text-base sm:text-sm bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none font-medium shadow-2xs">
                   <option value="Old Sharat (જૂની શરત)">Old Sharat (જૂની શરત)</option>
                   <option value="New Sharat (નવી શરત)">New Sharat (નવી શરત)</option>
+                  <option value="Not Knowing (માહિતી નથી)">Not Knowing (માહિતી નથી)</option>
                 </select>
               </div>
 
@@ -1524,7 +1525,7 @@
       document.getElementById("propLocation").value = prop.location || "";
       document.getElementById("propMapLink").value = prop.google_maps_link || "";
       document.getElementById("propLandType").value = prop.land_type || "N/A Land (બિનખેતી)";
-      document.getElementById("propGovRecord").value = prop.gov_record_type || "Old Sharat (જૂની શરત)";
+      document.getElementById("propGovRecord").value = prop.gov_record_type || "Not Knowing (માહિતી નથી)";
       document.getElementById("propNames712").value = prop.names_in_7_12 || "Not Known / Unspecified";
       document.getElementById("propOldDocs").value = prop.old_documents_available || "Yes";
       document.getElementById("propRoadType").value = prop.road_type || "Damar (ડામર રોડ)";

@@ -111,9 +111,9 @@
   function scoreGovRecord(raw) {
     const val = String(raw || '').trim();
     const low = val.toLowerCase();
-    // Priority: 1. Old Sharat (જૂની શરત) > 2. New Sharat (નવી શરત)
-    if (!low || low.includes('not known') || low.includes('unspecified')) {
-      return { score: 0, max: 6, tier: 3, label: 'Not Specified' };
+    // Priority: 1. Old Sharat (જૂની શરત) > 2. New Sharat (નવી શરત) > 3. Not Knowing
+    if (!low || low.includes('not know') || low.includes('unspecified') || val.includes('માહિતી નથી')) {
+      return { score: 0, max: 6, tier: 3, label: val || 'Not Knowing (માહિતી નથી)' };
     }
     if (low.includes('old') || val.includes('જૂની')) {
       return { score: 6, max: 6, tier: 1, label: val };
