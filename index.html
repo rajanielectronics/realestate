@@ -587,7 +587,8 @@
 
       <!-- Description / Notes -->
       <div class="space-y-2">
-        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800">Property Description &amp; Notes:</h4>
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-800">Property Description &amp; Other Info Insights:</h4>
+        <div id="modalNotesInsights" class="flex flex-wrap gap-1.5 empty:hidden"></div>
         <p id="modalDescription" class="text-xs sm:text-sm text-slate-600 bg-slate-50 border border-slate-200 p-4 rounded-2xl whitespace-pre-line leading-relaxed">
           No description provided.
         </p>
@@ -1091,13 +1092,15 @@
                 </div>
               `}
 
-              <!-- Facilities & Locality Badges -->
+              <!-- Facilities & Smart Notes Badges -->
               <div class="flex items-center gap-1.5 flex-wrap text-[11px]">
                 ${prop.land_type ? `<span class="px-2 py-1 bg-purple-50 text-purple-800 border border-purple-200/70 rounded-xl font-semibold">🏷️ ${escapeHtml(prop.land_type.split(' (')[0])}</span>` : ''}
                 ${prop.gov_record_type ? `<span class="px-2 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200/70 rounded-xl font-semibold">🏛️ ${escapeHtml(prop.gov_record_type.split(' (')[0])}</span>` : ''}
                 ${prop.fencing ? `<span class="px-2 py-1 bg-slate-100 text-slate-700 rounded-xl font-medium">🛡️ Fence: ${escapeHtml(prop.fencing.split(' ')[0])}</span>` : ''}
                 ${prop.light_electricity ? `<span class="px-2 py-1 bg-amber-50 text-amber-800 border border-amber-200/60 rounded-xl font-medium">⚡ Light: ${escapeHtml(prop.light_electricity.split(' ')[0])}</span>` : ''}
                 <span class="px-2 py-1 bg-sky-50 text-sky-800 border border-sky-200/60 rounded-xl font-medium">💧 ${priority.breakdown.water ? priority.breakdown.water.count : 0} Water</span>
+                ${(priority.breakdown.notesAnalysis && priority.breakdown.notesAnalysis.positives || []).map(p => `<span class="px-2 py-1 bg-emerald-100/80 text-emerald-900 border border-emerald-300 rounded-xl font-bold">${p.icon} ${escapeHtml(p.tag)}</span>`).join('')}
+                ${(priority.breakdown.notesAnalysis && priority.breakdown.notesAnalysis.negatives || []).map(n => `<span class="px-2 py-1 bg-rose-50 text-rose-800 border border-rose-200 rounded-xl font-bold">${n.icon} ${escapeHtml(n.tag)}</span>`).join('')}
               </div>
             </div>
           </div>
@@ -1401,6 +1404,19 @@
         });
       } else {
         waterContainer.innerHTML = `<span class="text-xs text-slate-500">None specified</span>`;
+      }
+
+      const notesInsightsEl = document.getElementById('modalNotesInsights');
+      if (notesInsightsEl) {
+        const na = pri && pri.breakdown && pri.breakdown.notesAnalysis;
+        if (na && (na.positives.length > 0 || na.negatives.length > 0)) {
+          notesInsightsEl.innerHTML = [
+            ...na.positives.map(p => `<span class="px-2.5 py-1 bg-emerald-50 text-emerald-800 border border-emerald-300 rounded-xl text-[11px] font-bold">${p.icon} ${escapeHtml(p.tag)} (${p.delta})</span>`),
+            ...na.negatives.map(n => `<span class="px-2.5 py-1 bg-rose-50 text-rose-800 border border-rose-300 rounded-xl text-[11px] font-bold">${n.icon} ${escapeHtml(n.tag)} (${n.delta})</span>`)
+          ].join('');
+        } else {
+          notesInsightsEl.innerHTML = '';
+        }
       }
 
       document.getElementById('modalDescription').innerText = prop.description || 'No additional notes provided.';

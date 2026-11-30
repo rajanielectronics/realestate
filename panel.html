@@ -850,10 +850,14 @@
               <span>Photos, Videos &amp; Notes (ફોટા, વિડિયો અને વર્ણન)</span>
             </div>
 
-            <!-- Description -->
+            <!-- Description / Other Information -->
             <div>
-              <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">Property Description / Notes</label>
-              <textarea id="propDescription" rows="3" placeholder="Write additional details: crop history, soil, boundary, seller notes..." class="w-full px-3.5 py-2.5 text-base sm:text-sm bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none shadow-2xs"></textarea>
+              <div class="flex items-center justify-between flex-wrap gap-1 mb-1">
+                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider">Property Description / Other Information</label>
+                <span class="text-[10px] font-semibold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-full">✨ Auto-analyzed for Priority Rank</span>
+              </div>
+              <textarea id="propDescription" rows="3" oninput="previewLiveNotesAnalysis()" placeholder="Write extra value details: mango trees, lake/beach beside land, 3-way road touch, clear title, high-tension wire notes..." class="w-full px-3.5 py-2.5 text-base sm:text-sm bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-brand-500 outline-none shadow-2xs"></textarea>
+              <div id="liveNotesInsight" class="mt-2 flex flex-wrap gap-1.5 empty:hidden"></div>
             </div>
 
             <!-- Photos & Videos Uploader -->
@@ -1536,6 +1540,7 @@
       document.getElementById("propLight").value = prop.light_electricity || "Yes (હા)";
       document.getElementById("propMuslimPop").value = prop.nearest_muslim_population || "None (નથી)";
       document.getElementById("propDescription").value = prop.description || "";
+      if (typeof previewLiveNotesAnalysis === 'function') previewLiveNotesAnalysis();
 
       // 2. Water Facilities Checkboxes
       const facilities = prop.water_facilities || [];
@@ -1646,8 +1651,29 @@
 
       // 7. Reset calculator cleanly
       resetCalculator();
+      if (typeof previewLiveNotesAnalysis === 'function') previewLiveNotesAnalysis();
 
       showToast("Property form & options have been reset", "info");
+    }
+
+    function previewLiveNotesAnalysis() {
+      const box = document.getElementById("liveNotesInsight");
+      const input = document.getElementById("propDescription");
+      if (!box || !input || !window.EstatePriority || !window.EstatePriority.analyzePropertyNotes) return;
+
+      const text = (input.value || "").trim();
+      if (!text) {
+        box.innerHTML = "";
+        return;
+      }
+
+      const na = window.EstatePriority.analyzePropertyNotes(text);
+      const chips = [
+        `<span class="px-2.5 py-1 rounded-lg text-[11px] font-black bg-slate-800 text-white">Notes Score: ${na.score}/10</span>`,
+        ...na.positives.map(p => `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-300">${p.icon} ${escapeHtml(p.tag)} (${p.delta})</span>`),
+        ...na.negatives.map(n => `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-800 border border-rose-300">${n.icon} ${escapeHtml(n.tag)} (${n.delta})</span>`)
+      ];
+      box.innerHTML = chips.join("");
     }
 
     // LOAD PROPERTIES FROM SUPABASE (RENDER VISIBLE CARDS ON ALL SCREENS + DESKTOP TABLE)
